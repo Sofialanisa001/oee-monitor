@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OeeMonitor.Api/OeeMonitor.Api.csproj" />
+    <Project Path="src/OeeMonitor.Application/OeeMonitor.Application.csproj" />
+    <Project Path="src/OeeMonitor.Domain/OeeMonitor.Domain.csproj" />
+    <Project Path="src/OeeMonitor.Infrastructure/OeeMonitor.Infrastructure.csproj" />
+    <Project Path="src/OeeMonitor.Simulator/OeeMonitor.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OeeMonitor.Api.IntegrationTests/OeeMonitor.Api.IntegrationTests.csproj" />
+    <Project Path="tests/OeeMonitor.Domain.Tests/OeeMonitor.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
