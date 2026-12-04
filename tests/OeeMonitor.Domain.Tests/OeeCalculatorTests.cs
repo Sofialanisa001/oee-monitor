@@ -72,6 +72,8 @@ public class OeeCalculatorTests
     {
         var result = OeeCalculator.Calculate(new OeeInput(PlannedMinutes: 450, DowntimeMinutes: 500, IdealCycleMinutes: 0.5, TotalCount: 10, BadCount: 10));
     
+        Assert.Equal(0, result.Availability);
+        Assert.Null(result.Performance);
         Assert.True(result.IsSuspicious);
     }
 

@@ -16,7 +16,9 @@ public static class OeeCalculator
 
         // calculos -> Disp (tiempo operando / tiempo planificado), rendimiento((ciclo ideal * piezas totales) / tiempo operando, calidad piezas buenas / piezas totales)
 
-        double runMinutes = input.PlannedMinutes - input.DowntimeMinutes;
+        double rawRunMinutes = input.PlannedMinutes - input.DowntimeMinutes;
+        double runMinutes = Math.Max(0, rawRunMinutes);
+
         int goodCount = Math.Max(0, input.TotalCount - input.BadCount);
         
         double availability = runMinutes / input.PlannedMinutes;
@@ -26,7 +28,9 @@ public static class OeeCalculator
         /* OEE = Disponibilidad × Rendimiento × Calidad = (Piezas buenas × Ciclo ideal) ÷ Tiempo planificado */
         double oee = goodCount * input.IdealCycleMinutes / input.PlannedMinutes;
 
-        bool isSuspicious = runMinutes < 0 || performance > 1 || input.BadCount > input.TotalCount;
+        bool isSuspicious = rawRunMinutes < 0
+            || performance > 1
+            || input.BadCount > input.TotalCount;
 
         return new OeeResult(isSuspicious, availability, performance, quality, oee);
     }
