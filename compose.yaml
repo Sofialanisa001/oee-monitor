@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: oee
+      POSTGRES_PASSWORD: oee_dev
+      POSTGRES_DB: oee
+    ports:
+      - "5432:5432"
+    volumes:
+      - oee-data:/var/lib/postgresql/data
+
+volumes:
+  oee-data:
