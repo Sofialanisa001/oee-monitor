@@ -1,3 +1,13 @@
-@OeeMonitor.Api_HostAddress = http://localhost:5083
+@host = http://localhost:5083
 
-###
+POST {{host}}/api/events/batch
+Content-Type: application/json
+
+{
+  "events": [
+    { "sourceEventId": "11111111-1111-1111-1111-111111111111", "machineCode": "PR-03", "occurredAt": "2026-12-10T10:00:00-06:00", "type": "Started" },
+    { "sourceEventId": "22222222-2222-2222-2222-222222222222", "machineCode": "PR-03", "occurredAt": "2026-12-10T10:05:00-06:00", "type": "Produced", "quantity": 5 },
+    { "sourceEventId": "33333333-3333-3333-3333-333333333333", "machineCode": "PR-04", "occurredAt": "2026-12-10T10:06:00-06:00", "type": "ProductChanged", "productSku": "TAP-28MM" },
+    { "sourceEventId": "44444444-4444-4444-4444-444444444444", "machineCode": "PR-99", "occurredAt": "2026-12-10T10:07:00-06:00", "type": "Stopped" }
+  ]
+}

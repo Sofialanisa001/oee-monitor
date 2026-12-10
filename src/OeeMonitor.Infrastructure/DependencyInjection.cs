@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OeeMonitor.Infrastructure.Persistence;
+using OeeMonitor.Application.Events;
 
 namespace OeeMonitor.Infrastructure;
 
@@ -13,6 +14,8 @@ public static class DependencyInjection
        
         services.AddDbContext<OeeDbContext>(options =>
             options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
+
+        services.AddScoped<IEventIngestionStore, EventIngestionStore>();
 
         return services;
     }
