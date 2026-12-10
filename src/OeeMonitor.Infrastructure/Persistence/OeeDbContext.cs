@@ -11,6 +11,7 @@ public class OeeDbContext : DbContext
     public DbSet<Line> Lines => Set<Line>();
     public DbSet<Machine> Machines => Set<Machine>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
