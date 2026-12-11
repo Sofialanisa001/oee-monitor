@@ -63,6 +63,22 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_lines_minor_stop_threshold_sec_positive", "minor_stop_threshold_sec > 0");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            MinorStopThresholdSec = 120,
+                            Name = "Inyección A"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            MinorStopThresholdSec = 120,
+                            Name = "Inyección B"
+                        });
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Machine", b =>
@@ -105,6 +121,55 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_machines_line_id");
 
                     b.ToTable("machines", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "PR-01",
+                            IsActive = true,
+                            LineId = 1,
+                            Name = "Prensa 1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "PR-02",
+                            IsActive = true,
+                            LineId = 1,
+                            Name = "Prensa 2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "PR-03",
+                            IsActive = true,
+                            LineId = 1,
+                            Name = "Prensa 3"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "PR-04",
+                            IsActive = true,
+                            LineId = 2,
+                            Name = "Prensa 4"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "PR-05",
+                            IsActive = true,
+                            LineId = 2,
+                            Name = "Prensa 5"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "PR-06",
+                            IsActive = false,
+                            Name = "Prensa 6"
+                        });
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.MachineEvent", b =>
@@ -204,6 +269,29 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_products_sku");
 
                     b.ToTable("products", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Tapa 28 mm",
+                            Sku = "TAP-28MM"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Tapa 38 mm",
+                            Sku = "TAP-38MM"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "Preforma 500 ml",
+                            Sku = "PRE-500"
+                        });
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Line", b =>

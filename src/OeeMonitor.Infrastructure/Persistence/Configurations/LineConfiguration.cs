@@ -19,5 +19,10 @@ public class LineConfiguration : IEntityTypeConfiguration<Line>
             .WithMany()
             .HasForeignKey(l => l.ConstraintMachineId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasData(
+            new Line { Id = 1, Name = "Inyección A" },
+            new Line { Id = 2, Name = "Inyección B" }
+        );
     }
 }
