@@ -1,33 +1,33 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
 using OeeMonitor.Simulator.Contracts;
 
 namespace OeeMonitor.Simulator;
 
 public sealed class Worker : BackgroundService
 {
-    private static readonly string[] MachineCodes = ["PR-03", "PR-04"];
-    private const int SendEverySeconds = 5;
-
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
     };
 
     private readonly ILogger<Worker> _logger;
+    private readonly SimulatorOptions _options;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public Worker(ILogger<Worker> logger, IHttpClientFactory httpClientFactory)
+    public Worker(ILogger<Worker> logger, IHttpClientFactory httpClientFactory, IOptions<SimulatorOptions> options)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _options = options.Value;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var client = _httpClientFactory.CreateClient("OeeApi");
-        var machines = MachineCodes.Select(code => new SimulatedMachine(code)).ToList();
+        var machines = _options.Machines.Select(code => new SimulatedMachine(code)).ToList();
         var pending = new List<MachineEventDto>();
         var seconds = 0;
 
@@ -40,7 +40,7 @@ public sealed class Worker : BackgroundService
             }
 
             seconds++;
-            if (seconds % SendEverySeconds == 0 && pending.Count > 0)
+            if (seconds % _options.SendEverySeconds == 0 && pending.Count > 0)
             {
                 var sent = await TrySendAsync(client, pending, stoppingToken);
                 if (sent)
