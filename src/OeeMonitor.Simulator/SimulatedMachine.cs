@@ -4,8 +4,8 @@ namespace OeeMonitor.Simulator;
 
 public sealed class SimulatedMachine
 {
-    private const double StartChance = 0.20;
-    private const double BreakdownChance = 0.03;
+    private const double StartChance = 0.01;
+    private const double BreakdownChance = 0.002;
     private const double RejectChance = 0.05;
 
     public string Code { get; }
