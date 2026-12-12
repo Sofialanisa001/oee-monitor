@@ -1,0 +1,13 @@
+namespace OeeMonitor.Domain.Entities;
+
+public class Downtime
+{
+    public long Id { get; init; }
+    public required int MachineId { get; init; }
+    public required DateTimeOffset StartedAt { get; init; }
+    public DateTimeOffset? EndedAt { get; set; }
+    public int? ReasonId { get; set; }
+    public DateTimeOffset? ClassifiedAt { get; set; }
+    // TODO: USER 
+    public TimeSpan? Duration => EndedAt - StartedAt;
+}

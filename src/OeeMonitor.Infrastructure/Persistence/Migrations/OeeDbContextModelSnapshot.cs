@@ -22,6 +22,143 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.Downtime", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("ClassifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("classified_at");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<int>("MachineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("machine_id");
+
+                    b.Property<int?>("ReasonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("reason_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_downtimes");
+
+                    b.HasIndex("ReasonId")
+                        .HasDatabaseName("ix_downtimes_reason_id");
+
+                    b.HasIndex("MachineId", "StartedAt")
+                        .IsUnique()
+                        .HasDatabaseName("ix_downtimes_machine_id_started_at");
+
+                    b.ToTable("downtimes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_downtimes_ended_after_started", "ended_at IS NULL OR ended_at > started_at");
+                        });
+                });
+
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.DowntimeReason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsPlanned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_planned");
+
+                    b.Property<string>("LossCategory")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("loss_category");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_downtime_reasons");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_downtime_reasons_code");
+
+                    b.ToTable("downtime_reasons", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "AVR-MEC",
+                            IsActive = true,
+                            IsPlanned = false,
+                            LossCategory = "Breakdown",
+                            Name = "Falla mecánica"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "AVR-ELE",
+                            IsActive = true,
+                            IsPlanned = false,
+                            LossCategory = "Breakdown",
+                            Name = "Falla eléctrica"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "CAM-MOL",
+                            IsActive = true,
+                            IsPlanned = true,
+                            LossCategory = "Setup",
+                            Name = "Cambio de molde"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "SIN-MAT",
+                            IsActive = true,
+                            IsPlanned = false,
+                            LossCategory = "Starved",
+                            Name = "Falta de material"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "BLQ-SIG",
+                            IsActive = true,
+                            IsPlanned = false,
+                            LossCategory = "Blocked",
+                            Name = "Bloqueo por proceso siguiente"
+                        });
+                });
+
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Line", b =>
                 {
                     b.Property<int>("Id")
@@ -292,6 +429,22 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                             Name = "Preforma 500 ml",
                             Sku = "PRE-500"
                         });
+                });
+
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.Downtime", b =>
+                {
+                    b.HasOne("OeeMonitor.Domain.Entities.Machine", null)
+                        .WithMany()
+                        .HasForeignKey("MachineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_downtimes_machines_machine_id");
+
+                    b.HasOne("OeeMonitor.Domain.Entities.DowntimeReason", null)
+                        .WithMany()
+                        .HasForeignKey("ReasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtimes_downtime_reasons_reason_id");
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Line", b =>
