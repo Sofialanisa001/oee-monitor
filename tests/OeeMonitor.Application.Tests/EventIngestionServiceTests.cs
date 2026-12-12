@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+
 using OeeMonitor.Application.Events;
 using OeeMonitor.Domain.Enums;
 
@@ -56,7 +57,7 @@ public class EventIngestionServiceTests
         var request = new IngestEventsRequest([Produced(repeatedId), Produced(repeatedId)]);
 
         var result = await service.IngestAsync(request, CancellationToken.None);
-        
+
         Assert.Equal(1, result.Inserted);
         Assert.Equal(1, result.Duplicates);
         Assert.Single(store.Saved);
@@ -79,24 +80,24 @@ public class EventIngestionServiceTests
     }
 
     [Theory]
-    [InlineData(MachineEventType.Produced, null, null)]        
-    [InlineData(MachineEventType.Produced, 0, null)]           
-    [InlineData(MachineEventType.Started, 5, null)]            
-    [InlineData(MachineEventType.ProductChanged, null, null)] 
+    [InlineData(MachineEventType.Produced, null, null)]
+    [InlineData(MachineEventType.Produced, 0, null)]
+    [InlineData(MachineEventType.Started, 5, null)]
+    [InlineData(MachineEventType.ProductChanged, null, null)]
     [InlineData(MachineEventType.Started, null, "TAP-28MM")]
     public async Task IngestAsync_InvalidFieldsForType_RejectsEvent(MachineEventType type, int? quantity, string? productSku)
     {
         var (service, store) = CreateService();
 
         var dto = new MachineEventDto(Guid.NewGuid(), "PR-03", Now, type, quantity, productSku);
-        
+
         var request = new IngestEventsRequest([dto]);
 
         var result = await service.IngestAsync(request, CancellationToken.None);
 
         Assert.Single(result.Rejected);
         Assert.Empty(store.Saved);
-    } 
+    }
 
     [Fact]
     public async Task IngestAsync_ValidEvent_StoresOccurredAtInUtc()
@@ -119,8 +120,8 @@ public class EventIngestionServiceTests
         store.ExistingIds.Add(existingId);
 
         var request = new IngestEventsRequest([
-            Produced(Guid.NewGuid()),                        
-            Produced(existingId),                            
+            Produced(Guid.NewGuid()),
+            Produced(existingId),
             Produced(Guid.NewGuid(), machineCode: "PR-99"),
             Produced(Guid.NewGuid(), quantity: null),
         ]);

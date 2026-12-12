@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+
 using OeeMonitor.Domain.Entities;
 using OeeMonitor.Domain.Enums;
 
@@ -21,7 +22,7 @@ public sealed class EventIngestionService
     {
         var events = request.Events;
         var receivedAt = DateTimeOffset.UtcNow;
-    
+
         var machineCodes = events
             .Select(e => e.MachineCode)
             .Where(code => !string.IsNullOrWhiteSpace(code))
@@ -50,24 +51,24 @@ public sealed class EventIngestionService
         var seenInBatch = new HashSet<Guid>();
         var duplicates = 0;
 
-        for(int i = 0; i < events.Count; i++)
+        for (int i = 0; i < events.Count; i++)
         {
             var dto = events[i];
             var error = Validate(dto);
-        
-            if(error is not null)
+
+            if (error is not null)
             {
                 rejected.Add(new RejectedEvent(i, dto.SourceEventId, error));
                 continue;
             }
 
-            if(existingIds.Contains(dto.SourceEventId) || !seenInBatch.Add(dto.SourceEventId))
+            if (existingIds.Contains(dto.SourceEventId) || !seenInBatch.Add(dto.SourceEventId))
             {
                 duplicates++;
                 continue;
             }
 
-            if(!machines.TryGetValue(dto.MachineCode, out var machine))
+            if (!machines.TryGetValue(dto.MachineCode, out var machine))
             {
                 rejected.Add(new RejectedEvent(i, dto.SourceEventId, $"Unknown machine code '{dto.MachineCode}'"));
                 continue;
@@ -101,12 +102,12 @@ public sealed class EventIngestionService
             });
         }
 
-        if(toInsert.Count > 0)
+        if (toInsert.Count > 0)
         {
             await _store.AddEventsAsync(toInsert, cancellationToken);
         }
 
-        return new IngestEventsResult(events.Count, toInsert.Count, duplicates, rejected);   
+        return new IngestEventsResult(events.Count, toInsert.Count, duplicates, rejected);
     }
 
     private static string? Validate(MachineEventDto dto)

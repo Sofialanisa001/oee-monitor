@@ -12,7 +12,7 @@ public static class OeeCalculator
         ArgumentOutOfRangeException.ThrowIfNegative(input.TotalCount);
 
         // caso no data: NO hubo tiempo planificado
-        if(input.PlannedMinutes == 0) return OeeResult.NoData();
+        if (input.PlannedMinutes == 0) return OeeResult.NoData();
 
         // calculos -> Disp (tiempo operando / tiempo planificado), rendimiento((ciclo ideal * piezas totales) / tiempo operando, calidad piezas buenas / piezas totales)
 
@@ -20,7 +20,7 @@ public static class OeeCalculator
         double runMinutes = Math.Max(0, rawRunMinutes);
 
         int goodCount = Math.Max(0, input.TotalCount - input.BadCount);
-        
+
         double availability = runMinutes / input.PlannedMinutes;
         double? performance = runMinutes > 0 ? input.IdealCycleMinutes * input.TotalCount / runMinutes : null;
         double? quality = input.TotalCount > 0 ? (double)goodCount / input.TotalCount : null;

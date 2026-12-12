@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 using OeeMonitor.Domain.Entities;
 
 namespace OeeMonitor.Infrastructure.Persistence.Configurations;

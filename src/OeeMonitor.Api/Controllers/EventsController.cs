@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+
 using OeeMonitor.Application.Events;
 
 namespace OeeMonitor.Api.Controllers;

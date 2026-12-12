@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using OeeMonitor.Application.Events;
 using OeeMonitor.Domain.Entities;
 

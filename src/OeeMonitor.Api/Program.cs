@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 
-using OeeMonitor.Infrastructure;
 using OeeMonitor.Application;
+using OeeMonitor.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +17,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
-    
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

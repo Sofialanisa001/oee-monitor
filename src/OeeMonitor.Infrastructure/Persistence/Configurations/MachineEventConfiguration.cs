@@ -16,10 +16,10 @@ public class MachineEventConfiguration : IEntityTypeConfiguration<MachineEvent>
         builder.ToTable(t => t.HasCheckConstraint(
             "ck_machine_events_product_id",
             "(type = 'ProductChanged' AND product_id IS NOT NULL) OR (type <> 'ProductChanged' AND product_id IS NULL)"));
-        
+
         builder.Property(m => m.Type)
             .HasConversion<string>().HasMaxLength(20);
-        
+
         builder.HasIndex(m => m.SourceEventId).IsUnique();
 
         builder.HasIndex(m => new { m.MachineId, m.OccurredAt });
@@ -27,12 +27,12 @@ public class MachineEventConfiguration : IEntityTypeConfiguration<MachineEvent>
         builder.HasOne<Product>()
             .WithMany()
             .HasForeignKey(m => m.ProductId)
-            .OnDelete(DeleteBehavior.Restrict); 
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Machine>()
             .WithMany()
             .HasForeignKey(m => m.MachineId)
-            .OnDelete(DeleteBehavior.Restrict); 
+            .OnDelete(DeleteBehavior.Restrict);
 
         // TODO: Relacion a usuario
     }
