@@ -1,5 +1,6 @@
-namespace OeeMonitor.Domain.Tests;
 using OeeMonitor.Domain.Oee;
+
+namespace OeeMonitor.Domain.Tests;
 
 public class OeeCalculatorTests
 {
@@ -31,7 +32,7 @@ public class OeeCalculatorTests
         var input = new OeeInput(plannedMinutes, downtimeMinutes, idealCycleMinutes, totalCount, badCount);
 
         var result = OeeCalculator.Calculate(input);
-    
+
         var product = result.Availability!.Value * result.Performance!.Value * result.Quality!.Value;
 
         Assert.Equal(product, result.Oee!.Value, 6);
@@ -63,7 +64,7 @@ public class OeeCalculatorTests
     public void Calculate_PerformanceOver100_IsSuspicious()
     {
         var result = OeeCalculator.Calculate(new OeeInput(PlannedMinutes: 450, DowntimeMinutes: 45, IdealCycleMinutes: 0.5, TotalCount: 900, BadCount: 20));
-    
+
         Assert.True(result.IsSuspicious);
     }
 
@@ -71,7 +72,7 @@ public class OeeCalculatorTests
     public void Calculate_MoreDowntimeThanPlannedMinutes_IsSuspicious()
     {
         var result = OeeCalculator.Calculate(new OeeInput(PlannedMinutes: 450, DowntimeMinutes: 500, IdealCycleMinutes: 0.5, TotalCount: 10, BadCount: 10));
-    
+
         Assert.Equal(0, result.Availability);
         Assert.Null(result.Performance);
         Assert.True(result.IsSuspicious);
