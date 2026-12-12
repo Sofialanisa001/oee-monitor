@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 
 using OeeMonitor.Application;
 using OeeMonitor.Infrastructure;
+using OeeMonitor.Api.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+
+builder.Services.AddHostedService<DowntimeDerivationWorker>();
 
 var app = builder.Build();
 

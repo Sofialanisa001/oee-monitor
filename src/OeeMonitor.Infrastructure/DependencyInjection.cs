@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
+using OeeMonitor.Application.Downtimes;
 using OeeMonitor.Application.Events;
 using OeeMonitor.Infrastructure.Persistence;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 
         services.AddScoped<IEventIngestionStore, EventIngestionStore>();
+        services.AddScoped<IDowntimeStore, DowntimeStore>();
 
         return services;
     }

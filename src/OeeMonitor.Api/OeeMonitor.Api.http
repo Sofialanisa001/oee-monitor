@@ -11,3 +11,12 @@ Content-Type: application/json
     { "sourceEventId": "44444444-4444-4444-4444-444444444444", "machineCode": "PR-99", "occurredAt": "2026-12-10T10:07:00-06:00", "type": "Stopped" }
   ]
 }
+POST {{host}}/api/events/batch
+Content-Type: application/json
+
+{
+  "events": [
+    { "sourceEventId": "{{$guid}}", "machineCode": "PR-06", "occurredAt": "{{$datetime iso8601 -10 m}}", "type": "Stopped" },
+    { "sourceEventId": "{{$guid}}", "machineCode": "PR-06", "occurredAt": "{{$datetime iso8601 -5 m}}", "type": "Started" }
+  ]
+}
