@@ -298,6 +298,10 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("code");
 
+                    b.Property<double>("IdealCycleSec")
+                        .HasColumnType("double precision")
+                        .HasColumnName("ideal_cycle_sec");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -322,13 +326,17 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                     b.HasIndex("LineId")
                         .HasDatabaseName("ix_machines_line_id");
 
-                    b.ToTable("machines", (string)null);
+                    b.ToTable("machines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_machines_ideal_cycle_sec_positive", "ideal_cycle_sec > 0");
+                        });
 
                     b.HasData(
                         new
                         {
                             Id = 1,
                             Code = "PR-01",
+                            IdealCycleSec = 0.29999999999999999,
                             IsActive = true,
                             LineId = 1,
                             Name = "Prensa 1"
@@ -337,6 +345,7 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             Id = 2,
                             Code = "PR-02",
+                            IdealCycleSec = 0.29999999999999999,
                             IsActive = true,
                             LineId = 1,
                             Name = "Prensa 2"
@@ -345,6 +354,7 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             Id = 3,
                             Code = "PR-03",
+                            IdealCycleSec = 0.32000000000000001,
                             IsActive = true,
                             LineId = 1,
                             Name = "Prensa 3"
@@ -353,6 +363,7 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             Id = 4,
                             Code = "PR-04",
+                            IdealCycleSec = 0.28000000000000003,
                             IsActive = true,
                             LineId = 2,
                             Name = "Prensa 4"
@@ -361,6 +372,7 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             Id = 5,
                             Code = "PR-05",
+                            IdealCycleSec = 0.29999999999999999,
                             IsActive = true,
                             LineId = 2,
                             Name = "Prensa 5"
@@ -369,6 +381,7 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         {
                             Id = 6,
                             Code = "PR-06",
+                            IdealCycleSec = 0.29999999999999999,
                             IsActive = false,
                             Name = "Prensa 6"
                         });
