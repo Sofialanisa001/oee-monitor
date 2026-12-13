@@ -20,3 +20,12 @@ Content-Type: application/json
     { "sourceEventId": "{{$guid}}", "machineCode": "PR-06", "occurredAt": "{{$datetime iso8601 -5 m}}", "type": "Started" }
   ]
 }
+
+### OEE por máquina del día
+GET {{host}}/api/reports/oee/daily?date=2026-12-13
+
+### OEE por máquina y turno
+GET {{host}}/api/reports/oee/shifts?date=2026-12-13
+
+### Pareto de paros
+GET {{host}}/api/reports/downtimes/pareto?from=2026-12-13&to=2026-12-13

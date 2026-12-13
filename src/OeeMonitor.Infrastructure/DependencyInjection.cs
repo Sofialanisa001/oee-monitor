@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OeeMonitor.Application.Downtimes;
 using OeeMonitor.Application.Events;
 using OeeMonitor.Application.Aggregates;
+using OeeMonitor.Application.Reports;
 using OeeMonitor.Infrastructure.Persistence;
 
 namespace OeeMonitor.Infrastructure;
@@ -20,7 +21,7 @@ public static class DependencyInjection
 
         services.AddScoped<IEventIngestionStore, EventIngestionStore>();
         services.AddScoped<IDowntimeStore, DowntimeStore>();
-
+        services.AddScoped<IReportStore, ReportStore>();
         services.AddScoped<IHourlyAggregateStore, HourlyAggregateStore>();
 
         return services;
