@@ -159,6 +159,71 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.HourlyAggregate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BadCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("bad_count");
+
+                    b.Property<DateTimeOffset>("CalculatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("calculated_at");
+
+                    b.Property<int>("DowntimeSec")
+                        .HasColumnType("integer")
+                        .HasColumnName("downtime_sec");
+
+                    b.Property<DateTimeOffset>("HourStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hour_start");
+
+                    b.Property<int>("MachineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("machine_id");
+
+                    b.Property<int>("PlannedSec")
+                        .HasColumnType("integer")
+                        .HasColumnName("planned_sec");
+
+                    b.Property<DateOnly?>("ShiftDate")
+                        .HasColumnType("date")
+                        .HasColumnName("shift_date");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_id");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hourly_aggregates");
+
+                    b.HasIndex("ShiftId")
+                        .HasDatabaseName("ix_hourly_aggregates_shift_id");
+
+                    b.HasIndex("MachineId", "HourStart")
+                        .IsUnique()
+                        .HasDatabaseName("ix_hourly_aggregates_machine_id_hour_start");
+
+                    b.ToTable("hourly_aggregates", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_hourly_aggregates_counts", "total_count >= 0 AND bad_count >= 0");
+
+                            t.HasCheckConstraint("ck_hourly_aggregates_downtime_sec", "downtime_sec BETWEEN 0 AND planned_sec");
+
+                            t.HasCheckConstraint("ck_hourly_aggregates_planned_sec", "planned_sec BETWEEN 0 AND 3600");
+                        });
+                });
+
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Line", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +644,22 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ReasonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_downtimes_downtime_reasons_reason_id");
+                });
+
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.HourlyAggregate", b =>
+                {
+                    b.HasOne("OeeMonitor.Domain.Entities.Machine", null)
+                        .WithMany()
+                        .HasForeignKey("MachineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_hourly_aggregates_machines_machine_id");
+
+                    b.HasOne("OeeMonitor.Domain.Entities.Shift", null)
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_hourly_aggregates_shifts_shift_id");
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Line", b =>
