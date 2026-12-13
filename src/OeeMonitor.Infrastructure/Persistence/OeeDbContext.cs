@@ -15,6 +15,8 @@ public class OeeDbContext : DbContext
     public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
     public DbSet<DowntimeReason> DowntimeReasons => Set<DowntimeReason>();
     public DbSet<Downtime> Downtimes => Set<Downtime>();
+    public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<ShiftBreak> ShiftBreaks => Set<ShiftBreak>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -431,6 +431,140 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.Shift", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shifts");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_shifts_code");
+
+                    b.ToTable("shifts", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "T1",
+                            EndTime = new TimeOnly(14, 0, 0),
+                            IsActive = true,
+                            Name = "Matutino",
+                            StartTime = new TimeOnly(6, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "T2",
+                            EndTime = new TimeOnly(22, 0, 0),
+                            IsActive = true,
+                            Name = "Vespertino",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "T3",
+                            EndTime = new TimeOnly(6, 0, 0),
+                            IsActive = true,
+                            Name = "Nocturno",
+                            StartTime = new TimeOnly(22, 0, 0)
+                        });
+                });
+
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.ShiftBreak", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("ShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_id");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shift_breaks");
+
+                    b.HasIndex("ShiftId")
+                        .HasDatabaseName("ix_shift_breaks_shift_id");
+
+                    b.ToTable("shift_breaks", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            EndTime = new TimeOnly(10, 30, 0),
+                            Name = "Comida",
+                            ShiftId = 1,
+                            StartTime = new TimeOnly(10, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            EndTime = new TimeOnly(18, 30, 0),
+                            Name = "Comida",
+                            ShiftId = 2,
+                            StartTime = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            EndTime = new TimeOnly(2, 30, 0),
+                            Name = "Comida",
+                            ShiftId = 3,
+                            StartTime = new TimeOnly(2, 0, 0)
+                        });
+                });
+
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Downtime", b =>
                 {
                     b.HasOne("OeeMonitor.Domain.Entities.Machine", null)
@@ -479,6 +613,16 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_machine_events_products_product_id");
+                });
+
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.ShiftBreak", b =>
+                {
+                    b.HasOne("OeeMonitor.Domain.Entities.Shift", null)
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_breaks_shifts_shift_id");
                 });
 #pragma warning restore 612, 618
         }
