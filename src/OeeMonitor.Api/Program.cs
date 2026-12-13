@@ -19,6 +19,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
+builder.Services.AddOptions<PlantOptions>()
+    .Bind(builder.Configuration.GetSection(PlantOptions.SectionName))
+    .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _),
+              "Plant:TimeZone no es una zona horaria válida.")
+    .ValidateOnStart();
+
 builder.Services.AddHostedService<DowntimeDerivationWorker>();
 
 var app = builder.Build();
