@@ -11,26 +11,40 @@ public static class ShiftCalendar
 
         foreach (var shift in shifts)
         {
-            if (!shift.CrossesMidnight)
+            if (!IsWithin(shift.StartTime, shift.EndTime, time))
             {
-                if (shift.StartTime <= time && time < shift.EndTime)
-                {
-                    return new ShiftSlot(shift, date);
-                }
+                continue;
             }
-            else
-            {
-                if (time >= shift.StartTime)
-                {
-                    return new ShiftSlot(shift, date);
-                }
-                if (time < shift.EndTime)
-                {
-                    return new ShiftSlot(shift, date.AddDays(-1));
-                }
-            }
+
+            var shiftDate = shift.CrossesMidnight && time < shift.EndTime
+                ? date.AddDays(-1)
+                : date;
+
+            return new ShiftSlot(shift, shiftDate);
         }
 
         return null;
     }
+
+    public static bool IsPlannedTime(
+        IReadOnlyList<Shift> shifts,
+        IReadOnlyList<ShiftBreak> breaks,
+        DateTime plantLocalTime)
+    {
+        var slot = Resolve(shifts, plantLocalTime);
+        if (slot is null)
+        {
+            return false;
+        }
+
+        var time = TimeOnly.FromDateTime(plantLocalTime);
+        var inBreak = breaks.Any(b => b.ShiftId == slot.Shift.Id && IsWithin(b.StartTime, b.EndTime, time));
+
+        return !inBreak;
+    }
+
+    private static bool IsWithin(TimeOnly start, TimeOnly end, TimeOnly t)
+        => end > start
+            ? start <= t && t < end
+            : t >= start || t < end;
 }

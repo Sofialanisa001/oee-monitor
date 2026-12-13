@@ -61,4 +61,24 @@ public class ShiftCalendarTests
         Assert.Equal(expectedCode, slot.Shift.Code);
         Assert.Equal(DateOnly.Parse(expectedDate, CultureInfo.InvariantCulture), slot.ShiftDate);
     }
+
+    private static readonly IReadOnlyList<ShiftBreak> Breaks =
+    [
+        new ShiftBreak { Id = 1, ShiftId = 1, Name = "Comida", StartTime = new(10, 0), EndTime = new(10, 30) },
+        new ShiftBreak { Id = 2, ShiftId = 2, Name = "Comida", StartTime = new(18, 0), EndTime = new(18, 30) },
+        new ShiftBreak { Id = 3, ShiftId = 3, Name = "Comida", StartTime = new(2, 0), EndTime = new(2, 30) },
+    ];
+
+    [Theory]
+    [InlineData("2026-12-14 09:59:00", true)]
+    [InlineData("2026-12-14 10:15:00", false)]
+    [InlineData("2026-12-14 10:30:00", true)]
+    [InlineData("2026-12-15 02:15:00", false)]
+    [InlineData("2026-12-14 23:00:00", true)]
+    public void IsPlannedTime_LocalTime_ExcludesBreaks(string localTime, bool expected)
+    {
+        var result = ShiftCalendar.IsPlannedTime(Shifts, Breaks, DateTime.Parse(localTime, CultureInfo.InvariantCulture));
+
+        Assert.Equal(expected, result);
+    }
 }
