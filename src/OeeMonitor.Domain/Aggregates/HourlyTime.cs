@@ -1,3 +1,3 @@
 namespace OeeMonitor.Domain.Aggregates;
 
-public sealed record HourlyTime(int PlannedSec, int DowntinmeSec);
+public sealed record HourlyTime(int PlannedSec, int DowntimeSec);

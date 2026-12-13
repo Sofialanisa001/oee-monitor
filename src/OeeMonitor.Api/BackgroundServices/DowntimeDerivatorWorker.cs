@@ -1,4 +1,5 @@
 using OeeMonitor.Application.Downtimes;
+using OeeMonitor.Application.Aggregates;
 
 namespace OeeMonitor.Api.BackgroundServices;
 
@@ -23,9 +24,18 @@ public sealed class DowntimeDerivationWorker : BackgroundService
         {
             try
             {
-                await using var scope = _scopeFactory.CreateAsyncScope();
-                var service = scope.ServiceProvider.GetRequiredService<DowntimeDerivationService>();
-                await service.RunAsync(DateTimeOffset.UtcNow, stoppingToken);
+                var now = DateTimeOffset.UtcNow;
+                await using (var scope = _scopeFactory.CreateAsyncScope())
+                {
+                    var downtimes = scope.ServiceProvider.GetRequiredService<DowntimeDerivationService>();
+                    await downtimes.RunAsync(now, stoppingToken);
+                }
+
+                await using (var scope = _scopeFactory.CreateAsyncScope())
+                {
+                    var aggregates = scope.ServiceProvider.GetRequiredService<HourlyAggregationService>();
+                    await aggregates.RunAsync(now, stoppingToken);
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
