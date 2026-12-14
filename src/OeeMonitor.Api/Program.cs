@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using OeeMonitor.Application;
 using OeeMonitor.Infrastructure;
 using OeeMonitor.Api.BackgroundServices;
+using OeeMonitor.Api.Demo;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,9 @@ builder.Services.AddOptions<PlantOptions>()
     .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _),
               "Plant:TimeZone no es una zona horaria válida.")
     .ValidateOnStart();
+
+builder.Services.AddSingleton<DemoSession>();
+builder.Services.AddHostedService<DemoSimulationWorker>();
 
 builder.Services.AddHostedService<DowntimeDerivationWorker>();
 builder.Services.AddProblemDetails();
