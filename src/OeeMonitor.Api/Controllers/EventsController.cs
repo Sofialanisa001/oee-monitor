@@ -21,12 +21,18 @@ public sealed class EventsController : ControllerBase
     {
         if (request.Events is null || request.Events.Count == 0)
         {
-            return BadRequest("The batch must contain at least one event.");
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Lote inválido",
+                detail: "El lote debe contener al menos un evento.");
         }
 
         if (request.Events.Count > EventIngestionService.MaxBatchSize)
         {
-            return BadRequest($"The batch cannot contain more than {EventIngestionService.MaxBatchSize} events.");
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Lote inválido",
+                detail: $"El lote no puede contener más de {EventIngestionService.MaxBatchSize} eventos.");
         }
 
         var result = await _ingestion.IngestAsync(request, cancellationToken);

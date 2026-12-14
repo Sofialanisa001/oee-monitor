@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddDbContext<OeeDbContext>(options =>
             options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 
+        services.AddHealthChecks().AddDbContextCheck<OeeDbContext>("postgres");
+
         services.AddScoped<IEventIngestionStore, EventIngestionStore>();
         services.AddScoped<IDowntimeStore, DowntimeStore>();
         services.AddScoped<IReportStore, ReportStore>();

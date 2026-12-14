@@ -19,6 +19,7 @@ public sealed class DowntimeDerivationWorker : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);
+        var isFirstTick = true;
 
         do
         {
@@ -34,8 +35,14 @@ public sealed class DowntimeDerivationWorker : BackgroundService
                 await using (var scope = _scopeFactory.CreateAsyncScope())
                 {
                     var aggregates = scope.ServiceProvider.GetRequiredService<HourlyAggregationService>();
-                    await aggregates.RunAsync(now, stoppingToken);
+                    var hours = isFirstTick
+                        ? HourlyAggregationService.StartupHoursToRecalculate
+                        : HourlyAggregationService.HoursToRecalculate;
+
+                    await aggregates.RunAsync(now, hours, stoppingToken);
                 }
+
+                isFirstTick = false;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

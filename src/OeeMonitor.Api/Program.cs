@@ -26,8 +26,12 @@ builder.Services.AddOptions<PlantOptions>()
     .ValidateOnStart();
 
 builder.Services.AddHostedService<DowntimeDerivationWorker>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -40,5 +44,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();

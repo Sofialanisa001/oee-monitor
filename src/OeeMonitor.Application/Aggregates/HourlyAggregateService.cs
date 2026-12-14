@@ -9,6 +9,7 @@ namespace OeeMonitor.Application.Aggregates;
 public sealed class HourlyAggregationService
 {
     public const int HoursToRecalculate = 3;
+    public const int StartupHoursToRecalculate = 24;
     private readonly IHourlyAggregateStore _store;
     private readonly ILogger<HourlyAggregationService> _logger;
     private readonly TimeZoneInfo _plantTimeZone;
@@ -23,11 +24,12 @@ public sealed class HourlyAggregationService
         _plantTimeZone = TimeZoneInfo.FindSystemTimeZoneById(plantOptions.Value.TimeZone);
     }
 
-    public async Task RunAsync(DateTimeOffset now, CancellationToken ct)
+    public async Task RunAsync(DateTimeOffset now, int hoursToRecalculate, CancellationToken ct)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(hoursToRecalculate, 1);
         now = now.ToUniversalTime();
         var currentHour = new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, 0, 0, TimeSpan.Zero);
-        var from = currentHour.AddHours(-(HoursToRecalculate - 1));
+        var from = currentHour.AddHours(-(hoursToRecalculate - 1));
         var to = currentHour.AddHours(1);
 
         var shifts = await _store.GetActiveShiftsAsync(ct);
