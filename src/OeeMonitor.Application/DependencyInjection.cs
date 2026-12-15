@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<HourlyAggregationService>();
         services.AddScoped<ReportService>();
         services.AddScoped<AuthService>();
+        services.AddScoped<DowntimeClassificationService>();
         return services;
     }
 }

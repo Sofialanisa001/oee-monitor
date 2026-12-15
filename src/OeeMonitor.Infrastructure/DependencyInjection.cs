@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IHourlyAggregateStore, HourlyAggregateStore>();
 
         services.AddScoped<IUserStore, UserStore>();
+        services.AddScoped<IDowntimeClassificationStore, DowntimeClassificationStore>();
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();

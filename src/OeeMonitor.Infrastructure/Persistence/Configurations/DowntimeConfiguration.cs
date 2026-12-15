@@ -14,6 +14,9 @@ public class DowntimeConfiguration : IEntityTypeConfiguration<Downtime>
 
         builder.HasIndex(d => new { d.MachineId, d.StartedAt }).IsUnique();
 
+        // Concurrencia optimista con la columna de sistema xmin de PostgreSQL.
+        builder.Property<uint>("Version").IsRowVersion();
+
         builder.HasOne<Machine>()
             .WithMany()
             .HasForeignKey(d => d.MachineId)
