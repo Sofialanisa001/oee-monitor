@@ -85,3 +85,6 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+// Expone Program para WebApplicationFactory en las pruebas de integración.
+public partial class Program;

@@ -35,6 +35,8 @@ public sealed class DemoSimulationWorker : BackgroundService
             {
                 if (machines is not null)
                 {
+
+                    pending.AddRange(machines.Where(m => !m.IsRunning).Select(m => m.Start(now)));
                     await TrySendAsync(pending, stoppingToken);
                     pending.Clear();
                     machines = null;
