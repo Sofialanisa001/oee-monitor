@@ -6,7 +6,9 @@ using OeeMonitor.Application.Downtimes;
 using OeeMonitor.Application.Events;
 using OeeMonitor.Application.Aggregates;
 using OeeMonitor.Application.Reports;
+using OeeMonitor.Application.Auth;
 using OeeMonitor.Infrastructure.Persistence;
+using OeeMonitor.Infrastructure.Auth;
 
 namespace OeeMonitor.Infrastructure;
 
@@ -25,6 +27,11 @@ public static class DependencyInjection
         services.AddScoped<IDowntimeStore, DowntimeStore>();
         services.AddScoped<IReportStore, ReportStore>();
         services.AddScoped<IHourlyAggregateStore, HourlyAggregateStore>();
+
+        services.AddScoped<IUserStore, UserStore>();
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
 
         return services;
     }

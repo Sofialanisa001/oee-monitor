@@ -1,9 +1,15 @@
 using System.Text.Json.Serialization;
+using System.Text;
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 using OeeMonitor.Application;
 using OeeMonitor.Infrastructure;
 using OeeMonitor.Api.BackgroundServices;
 using OeeMonitor.Api.Demo;
+using OeeMonitor.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +35,33 @@ builder.Services.AddOptions<PlantOptions>()
 builder.Services.AddSingleton<DemoSession>();
 builder.Services.AddHostedService<DemoSimulationWorker>();
 
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Issuer) && !string.IsNullOrWhiteSpace(o.Audience),
+              "Jwt:Issuer y Jwt:Audience son obligatorios.")
+    .Validate(o => Encoding.UTF8.GetByteCount(o.SigningKey) >= 32,
+              "Jwt:SigningKey debe tener al menos 32 bytes. En desarrollo, configúrala con dotnet user-secrets.")
+    .Validate(o => o.ExpiresMinutes > 0, "Jwt:ExpiresMinutes debe ser mayor a 0.")
+    .ValidateOnStart();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((bearer, jwtOptions) =>
+    {
+        var jwt = jwtOptions.Value;
+        bearer.MapInboundClaims = false;
+        bearer.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = JwtTokenIssuer.CreateSigningKey(jwt.SigningKey),
+            NameClaimType = JwtTokenIssuer.NameClaimType,
+            RoleClaimType = JwtTokenIssuer.RoleClaimType,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+builder.Services.AddAuthorization();
+
 builder.Services.AddHostedService<DowntimeDerivationWorker>();
 builder.Services.AddProblemDetails();
 
@@ -45,6 +78,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

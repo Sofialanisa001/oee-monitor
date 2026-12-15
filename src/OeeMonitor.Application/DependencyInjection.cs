@@ -4,6 +4,7 @@ using OeeMonitor.Application.Downtimes;
 using OeeMonitor.Application.Events;
 using OeeMonitor.Application.Aggregates;
 using OeeMonitor.Application.Reports;
+using OeeMonitor.Application.Auth;
 
 namespace OeeMonitor.Application;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<DowntimeDerivationService>();
         services.AddScoped<HourlyAggregationService>();
         services.AddScoped<ReportService>();
+        services.AddScoped<AuthService>();
         return services;
     }
 }

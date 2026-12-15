@@ -1,0 +1,3 @@
+namespace OeeMonitor.Application.Auth;
+
+public sealed record AccessToken(string Token, DateTimeOffset ExpiresAt);
