@@ -4,7 +4,7 @@ API en .NET 10 que recibe eventos de las máquinas de una planta (arranques, par
 
 [![CI](https://github.com/Sofialanisa001/oee-monitor/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Sofialanisa001/oee-monitor/actions/workflows/dotnet.yml)
 
-**Demo en vivo:** https://oee-monitor-sofia-dpeddcdrbed5d5f6.westus-01.azurewebsites.net/health
+**Demo en vivo:** https://oee-monitor-sofia-dpeddcdrbed5d5f6.westus-01.azurewebsites.net
 
 Corre en planes gratuitos: la app y la base se duermen cuando nadie las usa, así que la primera petición puede tardar 20–30 segundos.
 
@@ -15,8 +15,18 @@ Corre en planes gratuitos: la app y la base se duermen cuando nadie las usa, as�
 - **Agregados por hora:** tiempo planificado, tiempo en paro, piezas totales y piezas malas, respetando turnos y descansos.
 - **Reportes:** OEE por día y por turno, y Pareto de causas de paro.
 - **Clasificación de paros** con login (JWT) y roles: el operador clasifica un paro nuevo y solo el supervisor puede cambiar una clasificación.
+- **OEE en vivo** (`GET /api/reports/oee/live?minutes=`): el OEE de los últimos minutos, calculado al momento con la misma lógica que los reportes.
+- **Tablero web** en la raíz de la URL para ver todo lo anterior sin usar `curl`.
+
+## Sobre el tablero
+
+El backend es el centro del proyecto: el modelo de datos, las reglas de OEE, la API, las pruebas y el despliegue. El tablero (`src/OeeMonitor.Api/wwwroot`) lo generé con ayuda de IA para poder mostrar la API funcionando; es HTML, CSS y JavaScript sin frameworks que solo consume los endpoints públicos y el login. Lo revisé y lo ajusté, pero no es la parte del proyecto que vengo a demostrar.
 
 ## Probarlo en un minuto
+
+La forma más rápida es abrir la [demo](https://oee-monitor-sofia-dpeddcdrbed5d5f6.westus-01.azurewebsites.net), dar clic en **Arrancar demo** y esperar un par de minutos. Para clasificar paros, entra con una de las cuentas de abajo.
+
+Desde la terminal:
 
 ```bash
 URL=https://oee-monitor-sofia-dpeddcdrbed5d5f6.westus-01.azurewebsites.net
@@ -60,6 +70,7 @@ src/
   OeeMonitor.Application     casos de uso y las interfaces que necesitan
   OeeMonitor.Infrastructure  EF Core + PostgreSQL, JWT, hash de contraseñas
   OeeMonitor.Api             controllers, workers en segundo plano, configuración
+    wwwroot/                 tablero web (hecho con ayuda de IA)
   OeeMonitor.Simulator       se comporta como las máquinas y manda eventos por HTTP
 tests/
   OeeMonitor.Domain.Tests           unitarias
@@ -134,11 +145,14 @@ Las de integración levantan su propio PostgreSQL con Testcontainers; solo neces
 
 | Método | Ruta | Acceso |
 |---|---|---|
+| `GET` | `/` | tablero web |
 | `POST` | `/api/events/batch` | público |
 | `GET` | `/api/reports/oee/daily?date=` | público |
 | `GET` | `/api/reports/oee/shifts?date=` | público |
+| `GET` | `/api/reports/oee/live?minutes=` | público (1 a 60) |
 | `GET` | `/api/reports/downtimes/pareto?from=&to=` | público |
 | `GET` | `/api/downtimes?date=&unclassifiedOnly=` | público |
+| `GET` | `/api/downtimes/reasons` | público |
 | `PATCH` | `/api/downtimes/{id}/reason` | Operator o Supervisor |
 | `POST` | `/api/auth/login` | público |
 | `GET` | `/api/auth/me` | con token |
@@ -148,7 +162,7 @@ Las de integración levantan su propio PostgreSQL con Testcontainers; solo neces
 
 ## Lo que todavía le falta
 
-- Fuera de la demo no llegan eventos, así que el reporte del día muestra un rendimiento muy bajo: divide unos minutos de producción entre todas las horas planificadas. El cálculo está bien; es que fuera de esos 10 minutos la planta "no existe".
+- Fuera de la demo no llegan eventos, así que el reporte del día muestra un rendimiento muy bajo: divide unos minutos de producción entre todas las horas planificadas. El cálculo está bien; es que fuera de esos 10 minutos la planta "no existe". Por eso, durante la demo, el tablero abre en la vista **Ahora** (OEE en vivo).
 - La ingesta y la demo no tienen límite de peticiones (rate limiting), y la ingesta no pide autenticación.
 - `machine_events` crece sin límite; falta una política de retención.
 - El turno de cada agregado se toma de la hora en que empieza. Funciona porque los turnos cambian en horas exactas; un turno que empezara a las 06:30 quedaría mal repartido.
