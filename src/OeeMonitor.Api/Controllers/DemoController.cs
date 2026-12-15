@@ -28,7 +28,7 @@ public sealed class DemoController : ControllerBase
                 detail: $"Termina a las {endsAt:O} (UTC).");
         }
 
-        return Accepted(new DemoStatus(true, endsAt));
+        return Accepted(new DemoStatus(true, endsAt));  // 202 la demo sigue corriendo después de responder
     }
 
     [HttpGet]

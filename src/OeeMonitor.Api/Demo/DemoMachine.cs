@@ -5,6 +5,7 @@ namespace OeeMonitor.Api.Demo;
 
 public sealed class DemoMachine
 {
+    // probabilidades por segundo: arranca en ~100 s, se descompone cada ~8 min
     private const double StartChance = 0.01;
     private const double BreakdownChance = 0.002;
     private const double RejectChance = 0.05;

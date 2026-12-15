@@ -33,6 +33,7 @@ public sealed class AuthController : ControllerBase
         return Ok(token);
     }
 
+    // para probar que el token funciona
     [Authorize]
     [HttpGet("me")]
     public object Me() => new

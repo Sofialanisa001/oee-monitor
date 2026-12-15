@@ -6,7 +6,7 @@ namespace OeeMonitor.Application.Downtimes;
 
 public sealed class DowntimeDerivationService
 {
-    public static readonly TimeSpan Lookback = TimeSpan.FromHours(24);
+    public static readonly TimeSpan Lookback = TimeSpan.FromHours(24);  // eventos que llegan tarde también se toman en cuenta
     private readonly IDowntimeStore _store;
     private readonly ILogger<DowntimeDerivationService> _logger;
 
@@ -28,6 +28,7 @@ public sealed class DowntimeDerivationService
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                // si una máquina falla las demás siguen. se tira lo pendiente para no guardar a medias
                 _store.DiscardChanges();
                 _logger.LogError(ex, "No se pudieron derivar los paros de la máquina {MachineId}", machine.MachineId);
             }
@@ -39,6 +40,7 @@ public sealed class DowntimeDerivationService
         var windowStart = now - Lookback;
         var existing = await _store.GetDowntimesAsync(machine.MachineId, windowStart, ct);
 
+        // si hay un paro abierto más viejo que la ventana hay que leer desde su inicio para poder cerrarlo
         var from = existing
             .Where(d => d.EndedAt == null)
             .Select(d => d.StartedAt)
@@ -48,6 +50,7 @@ public sealed class DowntimeDerivationService
         var events = await _store.GetStateEventsAsync(machine.MachineId, from, ct);
         var derived = DowntimeDeriver.Derive(events, machine.MinorStopThreshold, now);
 
+        // lo que quede aquí al final ya no sale de los eventos
         var existingByStart = existing.ToDictionary(d => d.StartedAt);
 
         foreach (var interval in derived)
@@ -72,6 +75,7 @@ public sealed class DowntimeDerivationService
 
         foreach (var stale in existingByStart.Values)
         {
+            // si alguien ya lo clasificó no lo borro, se perdería ese trabajo
             if (stale.ReasonId is null)
             {
                 _store.Remove(stale);

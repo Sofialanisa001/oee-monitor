@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OEE Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>OEE Monitor</h1>
+      <p>Planta de inyección en Monterrey</p>
+    </div>
+
+    <div class="controls">
+      <label class="field">
+        <span>Fecha de turno</span>
+        <input type="date" id="date">
+      </label>
+
+      <div class="segmented" role="group" aria-label="Agrupar por">
+        <button type="button" data-view="live" aria-pressed="false">Ahora</button>
+        <button type="button" data-view="day" aria-pressed="true">Día</button>
+        <button type="button" data-view="shift" aria-pressed="false">Por turno</button>
+      </div>
+
+      <div class="session" id="session">
+        <button type="button" class="link" id="login-open">Entrar</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="demo" id="demo" data-state="off" aria-live="polite">
+    <p id="demo-text">La planta está detenida. Arranca 10 minutos de producción simulada en las 5 prensas para ver el tablero moverse.</p>
+    <button type="button" class="btn-demo" id="demo-start">Arrancar demo</button>
+  </section>
+
+  <main>
+    <section aria-labelledby="board-title">
+      <div class="section-head">
+        <h2 id="board-title">Prensas</h2>
+        <p class="hint" id="updated"></p>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="shift-table" id="shift-table" hidden></div>
+    </section>
+
+    <div class="split">
+      <section aria-labelledby="pareto-title">
+        <div class="section-head">
+          <h2 id="pareto-title">Pareto de paros</h2>
+          <p class="hint">Minutos perdidos por causa</p>
+        </div>
+        <div class="pareto" id="pareto"></div>
+      </section>
+
+      <section aria-labelledby="downtimes-title">
+        <div class="section-head">
+          <h2 id="downtimes-title">Paros del día</h2>
+          <p class="hint" id="downtimes-hint">Solo se registran los de 2 minutos o más</p>
+        </div>
+        <p class="status" id="classify-status" role="status"></p>
+        <div class="table-wrap">
+          <table class="downtimes">
+            <thead>
+              <tr><th>Prensa</th><th>Inicio</th><th>Duración</th><th>Causa</th></tr>
+            </thead>
+            <tbody id="downtimes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="notes">
+    <p><strong>Cómo leerlo.</strong> OEE = disponibilidad × rendimiento × calidad. Disponibilidad es el tiempo produciendo entre el tiempo planificado (turnos sin descansos); rendimiento compara las piezas reales contra las que saldrían al ciclo ideal; calidad es piezas buenas entre piezas totales.</p>
+    <p>Fuera de la demo no llegan eventos, así que el día completo se ve con rendimiento muy bajo: unos minutos de producción contra todas las horas planificadas. El cálculo está bien; la planta solo existe mientras corre la demo.</p>
+    <p><a href="https://github.com/Sofialanisa001/oee-monitor">Código en GitHub</a>   <a href="/health">Estado del servicio</a></p>
+  </footer>
+
+  <dialog id="login">
+    <form id="login-form" method="dialog">
+      <h2>Entrar</h2>
+      <p class="hint">Para clasificar paros. Cuentas de prueba: <b>operador</b> / operador-demo-2026 y <b>supervisor</b> / supervisor-demo-2026.</p>
+      <label class="field">
+        <span>Usuario</span>
+        <input name="username" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="status error" id="login-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="link" id="login-cancel">Cancelar</button>
+        <button type="submit" class="btn">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

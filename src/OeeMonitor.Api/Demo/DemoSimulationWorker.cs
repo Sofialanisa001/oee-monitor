@@ -36,6 +36,7 @@ public sealed class DemoSimulationWorker : BackgroundService
                 if (machines is not null)
                 {
 
+                    // las que quedaron paradas arrancan al cerrar la demo, si no el paro se queda abierto para siempre
                     pending.AddRange(machines.Where(m => !m.IsRunning).Select(m => m.Start(now)));
                     await TrySendAsync(pending, stoppingToken);
                     pending.Clear();
@@ -47,6 +48,7 @@ public sealed class DemoSimulationWorker : BackgroundService
 
             if (machines is null)
             {
+                // demo nueva - máquinas nuevas y todas arrancando
                 machines = MachineCodes.Select(code => new DemoMachine(code)).ToList();
                 pending.AddRange(machines.Select(m => m.Start(now)));
                 ticks = 0;
@@ -67,6 +69,7 @@ public sealed class DemoSimulationWorker : BackgroundService
                 }
                 else if (pending.Count > EventIngestionService.MaxBatchSize)
                 {
+                    // si la base no responde un rato, se tiran los más viejos para no pasar de 1000
                     pending.RemoveRange(0, pending.Count - EventIngestionService.MaxBatchSize);
                 }
             }
@@ -83,6 +86,7 @@ public sealed class DemoSimulationWorker : BackgroundService
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
+            // directo al servicio sin HTTP
             var ingestion = scope.ServiceProvider.GetRequiredService<EventIngestionService>();
             var result = await ingestion.IngestAsync(new IngestEventsRequest(events.ToList()), ct);
 

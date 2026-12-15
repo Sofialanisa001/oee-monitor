@@ -13,19 +13,17 @@ using OeeMonitor.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));  // enums como texto, no acepta números
 });
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
+// ValidateOnStart: si falta config, la app no arranca en vez de tronar en el primer request
 builder.Services.AddOptions<PlantOptions>()
     .Bind(builder.Configuration.GetSection(PlantOptions.SectionName))
     .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _),
@@ -49,6 +47,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     .Configure<IOptions<JwtOptions>>((bearer, jwtOptions) =>
     {
         var jwt = jwtOptions.Value;
+        // sin esto .NET renombra "role" a una url larguísima
         bearer.MapInboundClaims = false;
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
@@ -57,7 +56,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             IssuerSigningKey = JwtTokenIssuer.CreateSigningKey(jwt.SigningKey),
             NameClaimType = JwtTokenIssuer.NameClaimType,
             RoleClaimType = JwtTokenIssuer.RoleClaimType,
-            ClockSkew = TimeSpan.FromSeconds(30)
+            ClockSkew = TimeSpan.FromSeconds(30)  // el default es 5 min
         };
     });
 builder.Services.AddAuthorization();
@@ -67,16 +66,20 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+// errores en formato ProblemDetails, sin stack trace en producción
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
+
+// el front (wwwroot) se sirve desde la misma app: misma URL y sin CORS
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -86,5 +89,5 @@ app.MapHealthChecks("/health");
 
 app.Run();
 
-// Expone Program para WebApplicationFactory en las pruebas de integración.
+// para WebApplicationFactory en las pruebas de integración
 public partial class Program;

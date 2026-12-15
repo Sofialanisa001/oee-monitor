@@ -10,7 +10,7 @@ public sealed class PasswordHasher : Application.Auth.IPasswordHasher
 
     public bool Verify(string passwordHash, string password)
     {
-        var result = _hasher.VerifyHashedPassword(null!, passwordHash, password);
-        return result != PasswordVerificationResult.Failed;
+        var result = _hasher.VerifyHashedPassword(null!, passwordHash, password);  // Identity no usa el usuario para verificar
+        return result != PasswordVerificationResult.Failed;  // SuccessRehashNeeded también es contraseña correcta
     }
 }

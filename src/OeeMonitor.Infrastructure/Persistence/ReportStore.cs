@@ -62,6 +62,14 @@ public sealed class ReportStore : IReportStore
             .ToList();
     }
 
+    public async Task<IReadOnlyList<MachineCycle>> GetActiveMachinesAsync(CancellationToken ct)
+        => await _context.Machines
+            .AsNoTracking()
+            .Where(m => m.IsActive)
+            .OrderBy(m => m.Code)
+            .Select(m => new MachineCycle(m.Id, m.Code, m.IdealCycleSec))
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<DowntimeDuration>> GetDowntimesAsync(
         DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
     {

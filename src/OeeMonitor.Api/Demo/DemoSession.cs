@@ -4,6 +4,7 @@ public sealed class DemoSession
 {
     public static readonly TimeSpan Duration = TimeSpan.FromMinutes(10);
 
+    // singleton compartido entre requests y el worker
     private readonly Lock _lock = new();
     private DateTimeOffset? _endsAt;
 

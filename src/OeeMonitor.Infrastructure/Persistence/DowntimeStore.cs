@@ -18,6 +18,7 @@ public class DowntimeStore : IDowntimeStore
     {
         var rows = await (
             from m in _context.Machines.AsNoTracking()
+            // máquina sin línea usa el umbral por defecto
             join l in _context.Lines.AsNoTracking()
                 on m.LineId equals (int?)l.Id into lines
             from l in lines.DefaultIfEmpty()

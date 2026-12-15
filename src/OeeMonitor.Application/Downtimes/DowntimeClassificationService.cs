@@ -18,6 +18,9 @@ public sealed class DowntimeClassificationService
     public Task<IReadOnlyList<DowntimeItem>> ListAsync(DateOnly date, bool unclassifiedOnly, CancellationToken ct)
         => _store.ListAsync(ToUtc(date), ToUtc(date.AddDays(1)), unclassifiedOnly, ct);
 
+    public Task<IReadOnlyList<ReasonItem>> ListReasonsAsync(CancellationToken ct)
+        => _store.GetActiveReasonsAsync(ct);
+
     public async Task<ClassifyOutcome> ClassifyAsync(
         long downtimeId, string reasonCode, int userId, UserRole role, DateTimeOffset now, CancellationToken ct)
     {
@@ -27,7 +30,7 @@ public sealed class DowntimeClassificationService
             return ClassifyOutcome.DowntimeNotFound;
         }
 
-        // Regla de negocio: el operador clasifica paros nuevos; cambiar una clasificación es del supervisor.
+        // el operador clasifica paros nuevos, cambiar una clasificación es del supervisor.
         if (downtime.ReasonId is not null && role != UserRole.Supervisor)
         {
             return ClassifyOutcome.AlreadyClassified;
@@ -48,6 +51,7 @@ public sealed class DowntimeClassificationService
             : ClassifyOutcome.Conflict;
     }
 
+    // igual que en ReportService, si se usa en un tercer lado lo saco a un helper
     private DateTimeOffset ToUtc(DateOnly plantDate)
     {
         var localMidnight = plantDate.ToDateTime(TimeOnly.MinValue);

@@ -20,9 +20,9 @@ public class MachineEventConfiguration : IEntityTypeConfiguration<MachineEvent>
         builder.Property(m => m.Type)
             .HasConversion<string>().HasMaxLength(20);
 
-        builder.HasIndex(m => m.SourceEventId).IsUnique();
+        builder.HasIndex(m => m.SourceEventId).IsUnique();  // idempotencia
 
-        builder.HasIndex(m => new { m.MachineId, m.OccurredAt });
+        builder.HasIndex(m => new { m.MachineId, m.OccurredAt });  // casi todas las consultas filtran por máquina y rango de tiempo
 
         builder.HasOne<Product>()
             .WithMany()

@@ -33,6 +33,7 @@ public sealed class HourlyAggregateStore : IHourlyAggregateStore
         var rows = await _context.Downtimes
             .AsNoTracking()
             .Where(d => d.MachineId == machineId
+                     // cualquier paro que se encime con el rango, aunque haya empezado antes
                      && d.StartedAt < to
                      && (d.EndedAt == null || d.EndedAt > from))
             .Select(d => new { d.StartedAt, d.EndedAt })
@@ -53,6 +54,7 @@ public sealed class HourlyAggregateStore : IHourlyAggregateStore
                      && e.OccurredAt >= from
                      && e.OccurredAt < to
                      && (e.Type == MachineEventType.Produced || e.Type == MachineEventType.Rejected))
+            // una sola consulta para producidas y rechazadas
             .GroupBy(e => e.Type)
             .Select(g => new { Type = g.Key, Quantity = g.Sum(e => e.Quantity) ?? 0 })
             .ToListAsync(ct);
@@ -68,6 +70,7 @@ public sealed class HourlyAggregateStore : IHourlyAggregateStore
         DateTimeOffset to,
         CancellationToken ct)
     {
+        // con tracking para poder actualizarlos
         return await _context.HourlyAggregates
             .Where(a => a.MachineId == machineId && a.HourStart >= from && a.HourStart < to)
             .ToListAsync(ct);

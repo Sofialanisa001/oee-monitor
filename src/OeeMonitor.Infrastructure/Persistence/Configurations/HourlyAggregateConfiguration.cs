@@ -15,7 +15,7 @@ public class HourlyAggregateConfiguration : IEntityTypeConfiguration<HourlyAggre
             t.HasCheckConstraint("ck_hourly_aggregates_counts", "total_count >= 0 AND bad_count >= 0");
         });
 
-        builder.HasIndex(a => new { a.MachineId, a.HourStart }).IsUnique();
+        builder.HasIndex(a => new { a.MachineId, a.HourStart }).IsUnique();  // una fila por máquina y hora
 
         builder.HasOne<Machine>()
             .WithMany()

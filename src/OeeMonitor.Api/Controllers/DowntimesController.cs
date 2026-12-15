@@ -26,6 +26,11 @@ public sealed class DowntimesController : ControllerBase
         [FromQuery] DateOnly date, [FromQuery] bool unclassifiedOnly, CancellationToken ct)
         => Ok(await _classification.ListAsync(date, unclassifiedOnly, ct));
 
+    // GET api/downtimes/reasons  (para llenar el select del front)
+    [HttpGet("reasons")]
+    public async Task<ActionResult<IReadOnlyList<ReasonItem>>> Reasons(CancellationToken ct)
+        => Ok(await _classification.ListReasonsAsync(ct));
+
     // PATCH api/downtimes/15/reason   { "reasonCode": "AVR-MEC" }
     [Authorize(Roles = CanClassify)]
     [HttpPatch("{id:long}/reason")]
@@ -39,6 +44,7 @@ public sealed class DowntimesController : ControllerBase
                 detail: "Envía el código de la causa, por ejemplo \"AVR-MEC\".");
         }
 
+        // si llegó aquí el token ya se validó
         var userId = int.Parse(User.FindFirst("sub")!.Value);
         var role = Enum.Parse<UserRole>(User.FindFirst(JwtTokenIssuer.RoleClaimType)!.Value);
 

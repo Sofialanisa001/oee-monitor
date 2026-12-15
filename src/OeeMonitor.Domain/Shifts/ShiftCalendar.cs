@@ -16,6 +16,7 @@ public static class ShiftCalendar
                 continue;
             }
 
+            // T3 a las 02:00 todavía es el turno que empezó ayer a las 22:00
             var shiftDate = shift.CrossesMidnight && time < shift.EndTime
                 ? date.AddDays(-1)
                 : date;
@@ -38,11 +39,13 @@ public static class ShiftCalendar
         }
 
         var time = TimeOnly.FromDateTime(plantLocalTime);
+        // planificado = dentro de un turno y fuera de sus descansos
         var inBreak = breaks.Any(b => b.ShiftId == slot.Shift.Id && IsWithin(b.StartTime, b.EndTime, time));
 
         return !inBreak;
     }
 
+    // inicio incluido, fin excluido. si end <= start el rango cruza medianoche
     private static bool IsWithin(TimeOnly start, TimeOnly end, TimeOnly t)
         => end > start
             ? start <= t && t < end

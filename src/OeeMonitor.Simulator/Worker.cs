@@ -30,6 +30,7 @@ public sealed class Worker : BackgroundService
     {
         var client = _httpClientFactory.CreateClient("OeeApi");
         var machines = _options.Machines.Select(code => new SimulatedMachine(code)).ToList();
+        // si la API no responde los eventos se quedan aquí y se reintentan en el siguiente envío
         var pending = new List<MachineEventDto>();
         var seconds = 0;
 

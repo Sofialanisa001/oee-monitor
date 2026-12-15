@@ -21,7 +21,7 @@ public static class DependencyInjection
         services.AddDbContext<OeeDbContext>(options =>
             options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 
-        services.AddHealthChecks().AddDbContextCheck<OeeDbContext>("postgres");
+        services.AddHealthChecks().AddDbContextCheck<OeeDbContext>("postgres"); 
 
         services.AddScoped<IEventIngestionStore, EventIngestionStore>();
         services.AddScoped<IDowntimeStore, DowntimeStore>();
@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<IUserStore, UserStore>();
         services.AddScoped<IDowntimeClassificationStore, DowntimeClassificationStore>();
 
+        // no guardan estado ni usan el DbContext
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
 

@@ -8,8 +8,8 @@ namespace OeeMonitor.Application.Aggregates;
 
 public sealed class HourlyAggregationService
 {
-    public const int HoursToRecalculate = 3;
-    public const int StartupHoursToRecalculate = 24;
+    public const int HoursToRecalculate = 3;  // los eventos pueden llegar tarde (reintentos)
+    public const int StartupHoursToRecalculate = 24;  // al arrancar, para tapar el hueco mientras la app estaba dormida
     private readonly IHourlyAggregateStore _store;
     private readonly ILogger<HourlyAggregationService> _logger;
     private readonly TimeZoneInfo _plantTimeZone;
@@ -67,8 +67,10 @@ public sealed class HourlyAggregationService
         {
             var time = HourlyAggregator.Compute(hour, now, _plantTimeZone, shifts, breaks, downtimes);
             var (total, bad) = await _store.GetCountsAsync(machineId, hour, hour.AddHours(1), ct);
+            // el turno se toma del inicio de la hora
             var slot = ShiftCalendar.Resolve(shifts, TimeZoneInfo.ConvertTime(hour, _plantTimeZone).DateTime);
 
+            // si ya existe la hora se actualiza si no se crea
             if (!existing.TryGetValue(hour, out var aggregate))
             {
                 aggregate = new HourlyAggregate { MachineId = machineId, HourStart = hour };

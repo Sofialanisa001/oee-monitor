@@ -8,6 +8,6 @@ public class DowntimeReason
     public required string Code { get; set; }
     public required string Name { get; set; }
     public required LossCategory LossCategory { get; set; }
-    public required bool IsPlanned { get; set; }
+    public required bool IsPlanned { get; set; }  // por ejemplo cambio de molde
     public bool IsActive { get; set; } = true;
 }

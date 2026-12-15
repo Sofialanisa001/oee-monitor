@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using OeeMonitor.Application.Events;
+using OeeMonitor.Application.Reports;
 using OeeMonitor.Domain.Enums;
 
 namespace OeeMonitor.Api.IntegrationTests;
@@ -58,6 +59,36 @@ public sealed class EventIngestionTests
         Assert.Equal(1, result.Inserted);
         var rejected = Assert.Single(result.Rejected);
         Assert.Equal(1, rejected.Index);
+    }
+
+    [Fact]
+    public async Task LiveOee_CountsWhatJustArrived()
+    {
+        var client = _factory.CreateClient();
+        var now = DateTimeOffset.UtcNow;
+        var batch = new IngestEventsRequest(
+        [
+            new MachineEventDto(Guid.NewGuid(), "PR-05", now.AddMinutes(-2), MachineEventType.Started, null, null),
+            new MachineEventDto(Guid.NewGuid(), "PR-05", now.AddMinutes(-1), MachineEventType.Produced, 7, null),
+            new MachineEventDto(Guid.NewGuid(), "PR-05", now.AddMinutes(-1), MachineEventType.Rejected, 2, null)
+        ]);
+        await PostAsync(client, batch);
+
+        var live = await client.GetFromJsonAsync<List<OeeReport>>("/api/reports/oee/live?minutes=5", Json);
+
+        var pr05 = Assert.Single(live!, r => r.MachineCode == "PR-05");
+        Assert.True(pr05.TotalCount >= 7);
+        Assert.True(pr05.BadCount >= 2);
+    }
+
+    [Fact]
+    public async Task LiveOee_RejectsWindowsLongerThanAnHour()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/reports/oee/live?minutes=90");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

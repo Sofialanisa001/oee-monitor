@@ -26,6 +26,7 @@ public sealed class DowntimeDerivationWorker : BackgroundService
             try
             {
                 var now = DateTimeOffset.UtcNow;
+                // el worker es singleton y los servicios son scoped
                 await using (var scope = _scopeFactory.CreateAsyncScope())
                 {
                     var downtimes = scope.ServiceProvider.GetRequiredService<DowntimeDerivationService>();
@@ -42,6 +43,7 @@ public sealed class DowntimeDerivationWorker : BackgroundService
                     await aggregates.RunAsync(now, hours, stoppingToken);
                 }
 
+                // si falló la siguiente vuelta vuelve a intentar las 24 h
                 isFirstTick = false;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

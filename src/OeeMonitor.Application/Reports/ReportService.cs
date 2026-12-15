@@ -42,7 +42,7 @@ public sealed class ReportService
             {
                 Reason = g.Key,
                 Count = g.Count(),
-                Minutes = g.Sum(d => ((d.EndedAt ?? now) - d.StartedAt).TotalMinutes)
+                Minutes = g.Sum(d => ((d.EndedAt ?? now) - d.StartedAt).TotalMinutes)  // los abiertos cuentan hasta ahorita
             })
             .OrderByDescending(g => g.Minutes)
             .ToList();
@@ -61,7 +61,7 @@ public sealed class ReportService
         return result;
     }
 
-    private static OeeReport ToReport(OeeTotals t)
+    internal static OeeReport ToReport(OeeTotals t)
     {
         var result = OeeCalculator.Calculate(new OeeInput(
             PlannedMinutes: t.PlannedSec / 60.0,
@@ -84,6 +84,7 @@ public sealed class ReportService
             result.IsSuspicious);
     }
 
+    // el usuario pide fechas de la planta, la base está en UTC
     private DateTimeOffset ToUtc(DateOnly plantDate)
     {
         var localMidnight = plantDate.ToDateTime(TimeOnly.MinValue);

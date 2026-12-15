@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<DowntimeDerivationService>();
         services.AddScoped<HourlyAggregationService>();
         services.AddScoped<ReportService>();
+        services.AddScoped<LiveOeeService>();
         services.AddScoped<AuthService>();
         services.AddScoped<DowntimeClassificationService>();
         return services;

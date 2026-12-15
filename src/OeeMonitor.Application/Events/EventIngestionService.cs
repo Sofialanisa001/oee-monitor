@@ -42,6 +42,7 @@ public sealed class EventIngestionService
             .Distinct()
             .ToList();
 
+        // 3 consultas por lote
         var machines = await _store.GetMachinesByCodeAsync(machineCodes, cancellationToken);
         var products = await _store.GetProductIdsBySkuAsync(skus, cancellationToken);
         var existingIds = await _store.GetExistingSourceEventIdsAsync(sourceEventIds, cancellationToken);
@@ -62,6 +63,7 @@ public sealed class EventIngestionService
                 continue;
             }
 
+            // duplicado contra la base o dentro del mismo lote
             if (existingIds.Contains(dto.SourceEventId) || !seenInBatch.Add(dto.SourceEventId))
             {
                 duplicates++;
@@ -85,6 +87,7 @@ public sealed class EventIngestionService
                 productId = foundProductId;
             }
 
+            // se guarda igual
             if (!machine.IsActive)
             {
                 _logger.LogWarning("Event {SourceEventId} received for inactive machine {MachineCode}", dto.SourceEventId, dto.MachineCode);

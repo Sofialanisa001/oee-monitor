@@ -4,6 +4,7 @@ using OeeMonitor.Domain.Shifts;
 
 namespace OeeMonitor.Domain.Aggregates;
 
+// minuto a minuto porque un turno o un descanso puede empezar a la mitad de la hora
 public static class HourlyAggregator
 {
     public static HourlyTime Compute(
@@ -15,6 +16,7 @@ public static class HourlyAggregator
         IReadOnlyList<DowntimeInterval> downtimes)
     {
         var hourEnd = hourStart.AddHours(1);
+        // la hora en curso solo se cuenta hasta now
         var limit = now < hourEnd ? now : hourEnd;
 
         double planned = 0;
@@ -22,7 +24,7 @@ public static class HourlyAggregator
 
         for(var minute = hourStart; minute < limit; minute = minute.AddMinutes(1))
         {
-            var minuteEnd = minute.AddMinutes(1) < limit ? minute.AddMinutes(1) : limit;
+            var minuteEnd = minute.AddMinutes(1) < limit ? minute.AddMinutes(1) : limit;  // el último minuto puede quedar a medias
 
             var local = TimeZoneInfo.ConvertTime(minute, plantTimeZone).DateTime;
             if(!ShiftCalendar.IsPlannedTime(shifts, breaks, local))
@@ -34,6 +36,7 @@ public static class HourlyAggregator
             planned += minuteSeconds;
 
             var minuteDowntime = downtimes.Sum(d => OverlapSeconds(d.StartedAt, d.EndedAt ?? now, minute, minuteEnd));
+            // si dos paros se enciman no pueden sumar más que el minuto
             downtime += Math.Min(minuteDowntime, minuteSeconds);
         }
         return new HourlyTime((int)Math.Round(planned), (int)Math.Round(downtime));

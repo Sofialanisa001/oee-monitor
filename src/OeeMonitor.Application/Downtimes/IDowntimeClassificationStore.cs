@@ -11,5 +11,7 @@ public interface IDowntimeClassificationStore
 
     Task<int?> GetActiveReasonIdAsync(string code, CancellationToken ct);
 
+    Task<IReadOnlyList<ReasonItem>> GetActiveReasonsAsync(CancellationToken ct);
+
     Task<bool> TrySaveChangesAsync(CancellationToken ct);
 }

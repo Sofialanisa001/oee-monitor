@@ -14,7 +14,7 @@ public class DowntimeConfiguration : IEntityTypeConfiguration<Downtime>
 
         builder.HasIndex(d => new { d.MachineId, d.StartedAt }).IsUnique();
 
-        // Concurrencia optimista con la columna de sistema xmin de PostgreSQL.
+        // concurrencia optimista con xmin
         builder.Property<uint>("Version").IsRowVersion();
 
         builder.HasOne<Machine>()
