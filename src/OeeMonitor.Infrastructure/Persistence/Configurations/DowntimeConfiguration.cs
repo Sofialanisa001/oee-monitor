@@ -23,5 +23,10 @@ public class DowntimeConfiguration : IEntityTypeConfiguration<Downtime>
             .WithMany()
             .HasForeignKey(d => d.ReasonId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(d => d.ClassifiedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

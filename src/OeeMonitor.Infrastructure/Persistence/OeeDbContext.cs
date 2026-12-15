@@ -18,6 +18,7 @@ public class OeeDbContext : DbContext
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<ShiftBreak> ShiftBreaks => Set<ShiftBreak>();
     public DbSet<HourlyAggregate> HourlyAggregates => Set<HourlyAggregate>();
+    public DbSet<User> Users => Set<User>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(OeeDbContext).Assembly);

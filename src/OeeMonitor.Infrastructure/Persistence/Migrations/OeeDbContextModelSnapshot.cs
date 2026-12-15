@@ -35,6 +35,10 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("classified_at");
 
+                    b.Property<int?>("ClassifiedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("classified_by_user_id");
+
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
@@ -53,6 +57,9 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_downtimes");
+
+                    b.HasIndex("ClassifiedByUserId")
+                        .HasDatabaseName("ix_downtimes_classified_by_user_id");
 
                     b.HasIndex("ReasonId")
                         .HasDatabaseName("ix_downtimes_reason_id");
@@ -436,6 +443,9 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId")
                         .HasDatabaseName("ix_machine_events_product_id");
 
+                    b.HasIndex("RecordedByUserId")
+                        .HasDatabaseName("ix_machine_events_recorded_by_user_id");
+
                     b.HasIndex("SourceEventId")
                         .IsUnique()
                         .HasDatabaseName("ix_machine_events_source_event_id");
@@ -643,8 +653,73 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OeeMonitor.Domain.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("username");
+
+                    b.HasKey("Id")
+                        .HasName("pk_users");
+
+                    b.HasIndex("Username")
+                        .IsUnique()
+                        .HasDatabaseName("ix_users_username");
+
+                    b.ToTable("users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            PasswordHash = "AQAAAAIAAYagAAAAEE0llU/E/pAQ+SqlBZN3GN8ie5SVkcD5NgpovlEue2eixE0VLzuYo0dWQ9DJOWqYgQ==",
+                            Role = "Operator",
+                            Username = "operador"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            PasswordHash = "AQAAAAIAAYagAAAAEG8DrlAVHCHNKoLMJHH/GGSs2O3X0j/e8+lIrC+zcU8grbg/Cimgo7990S8fADwtDA==",
+                            Role = "Supervisor",
+                            Username = "supervisor"
+                        });
+                });
+
             modelBuilder.Entity("OeeMonitor.Domain.Entities.Downtime", b =>
                 {
+                    b.HasOne("OeeMonitor.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ClassifiedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtimes_users_classified_by_user_id");
+
                     b.HasOne("OeeMonitor.Domain.Entities.Machine", null)
                         .WithMany()
                         .HasForeignKey("MachineId")
@@ -707,6 +782,12 @@ namespace OeeMonitor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_machine_events_products_product_id");
+
+                    b.HasOne("OeeMonitor.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_machine_events_users_recorded_by_user_id");
                 });
 
             modelBuilder.Entity("OeeMonitor.Domain.Entities.ShiftBreak", b =>

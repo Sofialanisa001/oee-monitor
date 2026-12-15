@@ -8,6 +8,6 @@ public class Downtime
     public DateTimeOffset? EndedAt { get; set; }
     public int? ReasonId { get; set; }
     public DateTimeOffset? ClassifiedAt { get; set; }
-    // TODO: USER 
+    public int? ClassifiedByUserId { get; set; }
     public TimeSpan? Duration => EndedAt - StartedAt;
 }

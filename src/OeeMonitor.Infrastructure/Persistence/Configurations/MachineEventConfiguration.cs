@@ -34,6 +34,9 @@ public class MachineEventConfiguration : IEntityTypeConfiguration<MachineEvent>
             .HasForeignKey(m => m.MachineId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // TODO: Relacion a usuario
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(m => m.RecordedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
